@@ -1,0 +1,814 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>이베리안 게이지 룰 정리</title>
+<!--
+  ============================================================
+  보드게임 룰 정리 템플릿 v1 (아키텍처/index.html)
+  ------------------------------------------------------------
+  새 게임에 쓸 때:
+  1) <head>의 --accent 색과 <title>, 왼쪽 목차 위 이름, header.hero, footer를 그 게임에 맞게 채웁니다.
+  2) <main> 안의 <section class="chapter"> 내용만 채웁니다. 목차는 h2/h3에서 자동 생성됩니다.
+  3) 용어는 <b class="t">용어</b> 로 감싸고, 맨 아래 GLOSSARY 에 뜻을 적으면
+     마우스를 올렸을 때 설명이 뜨고 '용어집'이 자동으로 채워집니다.
+  4) 상자 종류: .box.example .box.tip(도움말) .box.warn(중요) .box.note(참고) .box.flavor(분위기)
+  5) 화면 인쇄(Ctrl+P) 시 밝은 배경의 인쇄용 레이아웃으로 바뀝니다.
+  6) 왼쪽 '편집 모드'로 본문을 직접 고칩니다. 웹 페이지(claude.ai)에서는 '수정 내역 → 페이지에 저장'으로
+     바로 반영되고 기록이 #edit-log 에 쌓입니다. 내 PC 파일로 열었을 때는 '내역 저장(JSON)'을 씁니다.
+  기본 장 순서: 테마 소개 → 핵심 메커니즘 → 준비 → 진행 → 종료와 승리 → 부록
+  문체: 룰북처럼 규칙을 바로 설명합니다. 정리한 사람의 안내나 작업 설명은 본문에 쓰지 않습니다.
+  ============================================================
+-->
+<style>
+:root{
+  --bg:#0b0f14; --panel:#121922; --panel2:#18212c; --line:#253241;
+  --text:#dbe4ee; --muted:#8a9aab; --accent:#d08a45; /* 게임마다 바꿈 */ --accent2:#4fb3d9;
+  --tip:#3fb37f; --warn:#e0a63a; --ex:#4fb3d9;
+  --radius:10px; --side:260px;
+  font-size:16px; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--text);
+  font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+  line-height:1.75;word-break:keep-all;overflow-wrap:anywhere}
+a{color:var(--accent2)}
+/* ---------- layout ---------- */
+.layout{display:grid;grid-template-columns:var(--side) minmax(0,1fr);min-height:100vh}
+nav.toc{position:sticky;top:0;height:100vh;overflow:auto;background:var(--panel);
+  border-right:1px solid var(--line);padding:20px 14px 40px}
+nav.toc .brand{font-weight:800;font-size:1.15rem;letter-spacing:.08em;color:#fff;margin:0 6px 4px}
+nav.toc .sub{font-size:.8rem;color:var(--muted);margin:0 6px 14px}
+nav.toc input{width:100%;padding:8px 10px;border-radius:8px;border:1px solid var(--line);
+  background:var(--bg);color:var(--text);font:inherit;font-size:.85rem;margin-bottom:10px}
+nav.toc ol{list-style:none;margin:0;padding:0}
+nav.toc li a{display:block;padding:4px 8px;border-radius:6px;color:var(--muted);
+  text-decoration:none;font-size:.9rem;line-height:1.45}
+nav.toc li.h2>a{color:var(--text);font-weight:700;margin-top:8px}
+nav.toc li.h3>a{padding-left:20px;font-size:.84rem}
+nav.toc li a:hover{background:var(--panel2);color:#fff}
+nav.toc li a.active{background:color-mix(in srgb,var(--accent) 22%,transparent);color:#fff}
+nav.toc .tools{display:flex;gap:6px;margin-top:16px}
+nav.toc button{flex:1;padding:7px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);
+  color:var(--text);font:inherit;font-size:.8rem;cursor:pointer}
+nav.toc button:hover{border-color:var(--accent)}
+.menu-btn{display:none}
+main{padding:32px clamp(16px,4vw,56px) 80px;max-width:980px}
+/* ---------- hero ---------- */
+header.hero{border:1px solid var(--line);border-radius:14px;padding:28px;margin-bottom:28px;
+  background:linear-gradient(135deg,#1a0f12 0%,#0f1822 60%,#0b0f14 100%);position:relative;overflow:hidden}
+header.hero::after{content:"";position:absolute;inset:auto -60px -60px auto;width:220px;height:220px;
+  border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--accent) 45%,transparent),transparent 70%)}
+header.hero h1{margin:0;font-size:clamp(1.9rem,5vw,2.8rem);letter-spacing:.2em;color:#fff}
+header.hero p{margin:.4em 0 0;color:var(--muted)}
+.facts{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;position:relative;z-index:1}
+.facts span{background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:999px;
+  padding:3px 12px;font-size:.85rem}
+/* ---------- headings ---------- */
+section{margin-bottom:44px}
+h2{font-size:1.55rem;margin:0 0 14px;padding-bottom:8px;border-bottom:2px solid var(--accent);color:#fff}
+h2 .no{color:var(--accent);margin-right:.4em}
+h3{font-size:1.15rem;margin:28px 0 8px;color:#fff}
+h4{font-size:1rem;margin:18px 0 6px;color:var(--accent2)}
+p{margin:.5em 0}
+ul,ol{padding-left:1.4em;margin:.4em 0}
+li{margin:.15em 0}
+.lead{font-size:1.05rem;color:#c7d3df}
+.ref{font-size:.78rem;color:var(--muted);white-space:nowrap}
+/* ---------- terms ---------- */
+b.t{color:#ffd28a;font-weight:700;border-bottom:1px dotted #ffd28a80;cursor:help;position:relative}
+.tip-pop{position:fixed;z-index:50;max-width:300px;background:#1e2a37;border:1px solid var(--line);
+  border-radius:8px;padding:8px 10px;font-size:.85rem;line-height:1.5;color:var(--text);
+  box-shadow:0 8px 24px rgba(0,0,0,.5);pointer-events:none;display:none}
+.tip-pop strong{color:#ffd28a}
+kbd,.act{display:inline-block;background:var(--panel2);border:1px solid var(--line);border-radius:6px;
+  padding:0 7px;font-size:.88em;font-family:inherit;color:#fff;white-space:nowrap}
+.cost{display:inline-block;min-width:1.6em;text-align:center;background:var(--accent);color:#fff;
+  border-radius:999px;font-size:.78em;font-weight:700;padding:0 6px;margin-left:3px}
+/* ---------- boxes ---------- */
+.box{border:1px solid var(--line);border-left:4px solid var(--c,var(--accent2));background:var(--panel);
+  border-radius:var(--radius);padding:12px 16px;margin:14px 0;break-inside:avoid}
+.box>.lbl{display:inline-block;font-size:.75rem;font-weight:800;letter-spacing:.06em;color:var(--c);
+  margin-bottom:4px}
+.box.example{--c:var(--ex)} .box.example>.lbl::before{content:"예시 · "}
+.box.tip{--c:var(--tip)} .box.warn{--c:var(--warn)} .box.note{--c:var(--muted)}
+.box.flavor{--c:#8f6bd6;font-style:italic;color:#bfc8d4}
+/* ---------- cards & tables ---------- */
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));margin:14px 0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;break-inside:avoid}
+.card h4{margin:0 0 4px}
+.card p{margin:0;font-size:.92rem;color:#c7d3df}
+.card ol.mini{margin:4px 0 6px;padding-left:1.4em;font-size:.92rem;color:#c7d3df}
+.card ol.mini li{margin:.15em 0}
+.card p.ref{font-size:.78rem;color:var(--muted);margin-top:4px}
+.grid.wide{grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
+.steps{counter-reset:s;list-style:none;padding:0}
+.steps>li{counter-increment:s;position:relative;padding:6px 0 6px 44px;border-bottom:1px dashed var(--line)}
+.steps>li:last-child{border-bottom:0}
+.steps>li::before{content:counter(s);position:absolute;left:0;top:7px;width:30px;height:30px;border-radius:50%;
+  background:var(--panel2);border:1px solid var(--accent);color:#fff;font-weight:700;font-size:.85rem;
+  display:flex;align-items:center;justify-content:center}
+.steps.start13{counter-reset:s 13}
+.steps.start3{counter-reset:s 3}
+.table-wrap{overflow-x:auto;margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:.92rem}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:var(--panel2);color:#fff;white-space:nowrap}
+tr:nth-child(even) td{background:rgba(255,255,255,.02)}
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:12px 0}
+.flow span{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:4px 10px;font-size:.88rem}
+.flow i{color:var(--muted);font-style:normal}
+.phase{border:1px solid var(--line);border-radius:12px;padding:4px 18px 12px;margin:16px 0;background:var(--panel)}
+.phase>h3{margin-top:14px}
+.pill{display:inline-block;font-size:.72rem;padding:1px 8px;border-radius:999px;border:1px solid var(--line);color:var(--muted);vertical-align:middle;margin-left:4px}
+.pill.combat{color:#ff8a80;border-color:#ff8a8066}
+.pill.noncombat{color:#8fd1ff;border-color:#8fd1ff66}
+.tabs{margin:12px 0}
+.tab-bar{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.tab-bar button{padding:6px 16px;border-radius:999px;border:1px solid var(--line);background:var(--panel);
+  color:var(--muted);font:inherit;font-weight:700;cursor:pointer}
+.tab-bar button[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.tab-panel{display:none}
+.tab-panel.on{display:block}
+.tab-title{display:none}
+dl.gloss{display:grid;grid-template-columns:max-content 1fr;gap:6px 18px;margin:0}
+dl.gloss dt{font-weight:700;color:#ffd28a}
+dl.gloss dd{margin:0;color:#c7d3df}
+footer{color:var(--muted);font-size:.8rem;border-top:1px solid var(--line);padding-top:14px;margin-top:40px}
+.hl{background:#ffd28a33;border-radius:3px}
+/* ---------- mobile ---------- */
+@media (max-width:860px){
+  .layout{grid-template-columns:1fr}
+  nav.toc{position:fixed;inset:0 auto 0 0;width:min(84vw,300px);transform:translateX(-100%);
+    transition:transform .2s;z-index:40;box-shadow:4px 0 24px rgba(0,0,0,.6)}
+  nav.toc.open{transform:none}
+  .menu-btn{display:flex;position:fixed;right:16px;bottom:16px;z-index:41;width:52px;height:52px;border-radius:50%;
+    background:var(--accent);color:#fff;border:0;font-size:1.4rem;align-items:center;justify-content:center;
+    box-shadow:0 4px 16px rgba(0,0,0,.5)}
+  main{padding-top:20px}
+  dl.gloss{grid-template-columns:1fr}
+  dl.gloss dd{margin-bottom:8px}
+}
+/* ---------- print ---------- */
+/* ---------- 편집 모드 ---------- */
+nav.toc .tools.top{margin:0 0 6px}
+nav.toc .tools.top2{margin:0 0 12px}
+nav.toc #editBtn{background:color-mix(in srgb,var(--accent) 25%,var(--panel2));border-color:var(--accent);font-weight:700}
+nav.toc button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+body.editing [data-eid]{outline:1px dashed #ffffff22;outline-offset:2px;border-radius:3px}
+body.editing [data-eid]:hover{outline-color:var(--accent2)}
+body.editing [data-eid]:focus{outline:2px solid var(--accent2);background:#4fb3d912}
+[data-eid].edited{box-shadow:inset 3px 0 0 #ffd28a;background:#ffd28a14}
+.edit-banner{display:none;position:sticky;top:0;z-index:30;background:#2a2112;border:1px solid #ffd28a55;color:#ffd28a;
+  border-radius:8px;padding:8px 12px;margin-bottom:16px;font-size:.88rem}
+body.editing .edit-banner{display:block}
+.drawer{position:fixed;top:0;right:0;width:min(440px,100vw);height:100vh;background:var(--panel);border-left:1px solid var(--line);
+  z-index:60;transform:translateX(100%);transition:transform .2s;display:flex;flex-direction:column;box-shadow:-4px 0 24px rgba(0,0,0,.6)}
+.drawer.open{transform:none}
+.drawer header{padding:14px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+.drawer header b{color:#fff}
+.drawer .list{flex:1;overflow:auto;padding:12px 16px}
+.drawer .foot{padding:12px 16px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:6px}
+.drawer button{padding:7px 10px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font:inherit;font-size:.82rem;cursor:pointer}
+.drawer button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.chg{border:1px solid var(--line);border-radius:8px;padding:10px;margin-bottom:10px;font-size:.85rem}
+.chg .where{color:var(--muted);font-size:.75rem;margin-bottom:4px}
+.chg del{display:block;color:#ff9b93;text-decoration:line-through;margin-bottom:4px}
+.chg ins{display:block;color:#9be3b5;text-decoration:none;margin-bottom:6px}
+.chg textarea{width:100%;min-height:44px;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:6px;font:inherit;font-size:.82rem;padding:6px}
+.chg .row{display:flex;gap:6px;margin-top:6px}
+.drawer .empty{color:var(--muted);font-size:.88rem}
+.pub-msg{flex-basis:100%;margin:2px 0 0;font-size:.8rem;color:var(--muted)}
+.pub-msg:empty{display:none}
+@media print{
+  :root{--bg:#fff;--panel:#fff;--panel2:#f1f3f5;--line:#c9cfd6;--text:#111;--muted:#555;--accent2:#1d6f99}
+  @page{size:A4;margin:14mm 12mm}
+  body{font-size:10.5pt;line-height:1.55;background:#fff}
+  .layout{display:block}
+  nav.toc,.menu-btn,.tip-pop,.drawer,.edit-banner{display:none!important}
+  [data-eid].edited{box-shadow:none;background:none}
+  main{padding:0;max-width:none}
+  header.hero{background:#fff;border:2px solid #111}
+  header.hero::after{display:none}
+  header.hero h1,h2,h3{color:#111}
+  h2{border-bottom-color:#111;break-after:avoid}
+  h3,h4{break-after:avoid}
+  section.chapter{break-before:page}
+  section.chapter:first-of-type{break-before:auto}
+  b.t{color:#111;border-bottom:1px solid #999}
+  .box,.card,.phase,tr{break-inside:avoid}
+  .box.flavor{color:#333}
+  .card p,.card ol.mini,.lead,dl.gloss dd{color:#222}
+  dl.gloss dt{color:#111}
+  kbd,.act{color:#111}
+  a{color:#111;text-decoration:none}
+  .steps>li::before{color:#111}
+  .tab-bar{display:none}
+  .tab-panel{display:block!important}
+  .tab-title{display:block}
+}
+</style>
+
+<div class="layout">
+<nav class="toc" id="toc" aria-label="목차">
+  <div class="brand">IBERIAN GAUGE</div>
+  <div class="sub">이베리안 게이지 · 룰 정리</div>
+  <input id="q" type="search" placeholder="본문 검색 (Enter)" aria-label="본문 검색">
+  <div class="tools edit top">
+    <button type="button" id="editBtn">편집 모드</button>
+    <button type="button" id="chgBtn">수정 내역 (<span id="editCount">0</span>)</button>
+  </div>
+  <div class="tools top2">
+    <button type="button" id="printBtn" onclick="window.print()">인쇄</button>
+    <button type="button" onclick="scrollTo({top:0})">맨 위로</button>
+  </div>
+  <ol id="toc-list"></ol>
+</nav>
+<button class="menu-btn" id="menuBtn" aria-label="목차 열기">☰</button>
+
+<main>
+<div class="edit-banner">편집 모드: 점선 상자를 클릭해 바로 고치세요. 고친 곳은 노란 줄로 표시되고 자동 저장됩니다. 다 고치면 왼쪽 <b>수정 내역</b>에서 저장하세요.</div>
+<header class="hero">
+  <h1>이베리안 게이지</h1>
+  <p>철도 회사의 주주가 되어 노선을 넓히고 주식 가치를 키우는 투자 게임</p>
+  <div class="facts">
+    <span>3~5인</span><span>경쟁, 현금과 주식 가치로 승부</span><span>디자인: Tom Russell</span><span>원본: 규칙서 2쪽</span>
+  </div>
+</header>
+
+<section class="chapter" id="theme">
+<h2><span class="no">1</span>테마 / 주요 게임 세팅</h2>
+<p class="lead">이베리아반도에 철도를 놓는 다섯 철도 회사에 투자하는 게임입니다. 플레이어는 회사의 <b class="t">주식</b>을 사고, 주주로서 노선을 건설해 회사의 가치를 키웁니다. 게임이 끝났을 때 현금과 주식 가치의 합이 가장 큰 사람이 이깁니다.</p>
+<h3 id="parts">구성물</h3>
+<div class="table-wrap"><table>
+<tr><th>구성물</th><th>개수</th><th>설명</th></tr>
+<tr><td>게임 보드</td><td>1개</td><td>지도, 주가 트랙, 배당금 트랙, 계획 트랙, 라운드 트랙</td></tr>
+<tr><td>철도 회사 계획 타일</td><td>5개</td><td>회사마다 1개. 주식 칸 수는 보라 4칸, 주황 5칸, 파랑 5칸, 노랑 4칸, 빨강 6칸</td></tr>
+<tr><td>기관차</td><td>110개</td><td>회사 색마다 22개</td></tr>
+<tr><td>주식 큐브</td><td>60개</td><td>플레이어 색마다 12개</td></tr>
+<tr><td>철도 회사 주가 토큰</td><td>5개</td><td>회사마다 1개</td></tr>
+<tr><td>철도 회사 배당금 토큰</td><td>5개</td><td>회사마다 1개</td></tr>
+<tr><td>플레이어 타일</td><td>5개</td><td>플레이어마다 1개</td></tr>
+<tr><td>화폐 카드</td><td>150장</td><td>단위는 페세타(P)</td></tr>
+<tr><td>우선 거래 토큰</td><td>1개</td><td>주식 라운드의 첫 차례를 나타냅니다</td></tr>
+<tr><td>라운드 마커</td><td>1개</td><td>라운드 트랙에 놓습니다</td></tr>
+</table></div>
+<h3 id="setup">세팅 순서</h3>
+<ol>
+<li>게임 보드를 테이블 가운데에 놓습니다.</li>
+<li>철도 회사 계획 타일 5개를 보드 왼쪽 계획 트랙을 따라 무작위 순서로 놓습니다. 모든 타일의 화살표가 보드 아래쪽을 향하게 합니다.</li>
+<li>각 계획 타일 옆에 <b class="t">자산 영역</b>으로 쓸 자리를 비워 두고, 그 회사의 기관차 22개를 놓습니다.</li>
+<li>배당금 토큰 5개를 배당금 트랙 아래에 놓습니다.</li>
+<li>주가 토큰 5개를 주가 트랙 옆에 놓습니다.</li>
+<li>각 플레이어는 P40, 플레이어 타일 1개, 같은 색 주식 큐브 12개를 받습니다.</li>
+<li>라운드 마커를 라운드 트랙의 왼쪽 위 칸에 놓습니다.</li>
+<li>화폐 카드를 보드 옆에 쌓아 은행을 만듭니다.</li>
+<li>시작 플레이어를 무작위로 정합니다. 시작 플레이어가 <b class="t">우선 거래 토큰</b>을 받습니다.</li>
+</ol>
+<h3 id="count">인원별 세팅</h3>
+<p>3명, 4명, 5명 모두 세팅이 같습니다. 플레이어 한 명이 받는 돈과 주식 큐브도 인원과 상관없이 같습니다.</p>
+</section>
+
+<section class="chapter" id="resource">
+<h2><span class="no">2</span>핵심 자원</h2>
+<h3 id="money">돈: 내 현금과 회사 자산</h3>
+<ul>
+<li>플레이어의 현금과 철도 회사의 돈은 따로 관리합니다. 회사의 돈은 그 회사의 자산 영역에 놓습니다.</li>
+<li>주식을 살 때는 내 현금을 회사의 자산 영역에 냅니다.</li>
+<li>노선을 건설할 때는 회사의 자산 영역에 있는 돈으로 냅니다.</li>
+</ul>
+<h3 id="share">주식</h3>
+<ul>
+<li>계획 타일의 주식 칸에 놓인 내 큐브 1개가 그 회사의 주식 1주입니다.</li>
+<li>주식 1주마다 배당금을 받고, 건설 라운드에 노선을 1칸 넓힐 수 있습니다.</li>
+<li>게임이 끝나면 주식 1주는 그 회사의 주가만큼 가치가 있습니다.</li>
+</ul>
+<h3 id="price">주가</h3>
+<ul>
+<li>주가 트랙에 놓인 토큰의 위치가 그 회사의 <b class="t">주가</b>입니다. 주식을 사는 값이고, 게임이 끝날 때의 가치입니다.</li>
+<li>주가 토큰은 주가 트랙의 가장 왼쪽 칸보다 내려가거나 가장 오른쪽 칸을 넘어가지 않습니다.</li>
+</ul>
+<h3 id="dividend">배당금</h3>
+<p><b class="t">배당금</b> 트랙에 놓인 토큰 옆에 회사 색별로 1주당 금액이 적혀 있습니다. 같은 칸이라도 회사 색에 따라 금액이 다릅니다. 가장 아래 칸의 금액은 보라와 노랑이 P3, 주황과 파랑과 빨강이 P2입니다.</p>
+</section>
+
+<section class="chapter" id="play">
+<h2><span class="no">3</span>게임 설명</h2>
+<p>게임은 라운드 트랙에 표시된 순서대로 주식 라운드와 건설 라운드를 진행합니다. 라운드가 끝날 때마다 라운드 마커를 선을 따라 다음 칸으로 옮깁니다. 마지막 건설 라운드가 끝나면 게임이 끝납니다.</p>
+<h3 id="stock">주식 라운드</h3>
+<p>우선 거래 토큰을 가진 플레이어부터 시계 방향으로 차례를 진행합니다. 자기 차례에는 주식 1주를 사거나 패스합니다.</p>
+<h4>철도 회사 설립: 첫 번째 주식 사기</h4>
+<ol>
+<li>계획 타일의 가장 위 주식 칸에 내 주식 큐브 1개를 놓습니다.</li>
+<li>주가 트랙의 P12부터 P36까지의 칸 중 하나를 골라 그 회사의 주가 토큰을 놓습니다.</li>
+<li>고른 주가만큼의 돈을 회사의 자산 영역에 냅니다.</li>
+<li>그 회사의 기관차 1개를 지도의 <b class="t">대도시</b> 칸에 놓습니다. 다른 회사의 기관차가 있는 대도시에는 놓을 수 없습니다. 모든 대도시에 기관차가 있을 때는 놓을 수 있습니다.</li>
+<li>그 회사의 배당금 토큰을 배당금 트랙의 가장 아래 칸에 놓습니다.</li>
+</ol>
+<h4>철도 회사에 투자: 다음 주식 사기</h4>
+<ol>
+<li>현재 주가만큼의 돈을 회사의 자산 영역에 냅니다.</li>
+<li>계획 타일의 비어 있는 주식 칸 중 가장 위 칸에 내 주식 큐브 1개를 놓습니다.</li>
+</ol>
+<p>빈 주식 칸이 없는 회사에는 투자할 수 없습니다.</p>
+<div class="box warn"><b>구매 제한</b> 한 주식 라운드 동안 여러 회사의 주식을 살 수 있지만, 같은 회사의 주식은 1주만 살 수 있습니다.</div>
+<h4>패스와 라운드 종료</h4>
+<ul>
+<li>한 번 패스하면 다음 주식 라운드까지 참여할 수 없습니다.</li>
+<li>모든 플레이어가 연속해서 패스하면 주식 라운드가 끝납니다. 연속해서 패스한 첫 번째 플레이어가 우선 거래 토큰을 받습니다.</li>
+</ul>
+<h3 id="build">건설 라운드</h3>
+<p><b class="t">계획 순서</b>대로 노선을 건설합니다. 보드의 가장 위 계획 타일부터, 타일 안에서는 가장 위 주식 칸부터 아래로 진행합니다. 빈 주식 칸은 건너뜁니다. 주식 큐브 1개마다 그 주인이 회사의 노선을 1칸 넓힐 수 있습니다. 한 회사에 주식이 2주 있으면 두 번 건설할 기회가 있습니다.</p>
+<h4>노선 건설</h4>
+<ol>
+<li>기관차를 놓을 칸을 고릅니다. 그 회사의 기존 노선과 인접한 칸이거나, 다른 회사의 노선을 <b class="t">임대</b>해 연결되는 칸이어야 합니다.</li>
+<li>임대한 노선이 있으면 임대료를 그 노선을 가진 회사의 자산 영역에 냅니다.</li>
+<li>건설 비용을 회사의 자산 영역에서 은행에 냅니다.</li>
+<li>회사의 기관차 1개를 고른 칸에 놓습니다.</li>
+<li>도시나 대도시에 놓았다면 보너스를 적용합니다.</li>
+</ol>
+<div class="table-wrap"><table>
+<tr><th>칸</th><th>건설 비용</th><th>임대료</th><th>놓을 수 있는 기관차</th></tr>
+<tr><td>쉬운 칸</td><td>P4</td><td>P2</td><td>1개</td></tr>
+<tr><td>어려운 칸</td><td>P8</td><td>P4</td><td>1개</td></tr>
+<tr><td><b class="t">도시</b></td><td>P4</td><td>임대할 수 없음</td><td>회사마다 1개</td></tr>
+<tr><td>대도시</td><td>P4</td><td>임대할 수 없음</td><td>회사마다 1개</td></tr>
+</table></div>
+<p>주주는 건설하지 않아도 됩니다. 회사가 비용을 낼 수 없거나 쓰지 않은 기관차가 없으면 건설할 수 없습니다.</p>
+<h4>노선 임대</h4>
+<ul>
+<li>쉬운 칸과 어려운 칸에 있는 다른 회사의 노선을 임대할 수 있습니다.</li>
+<li>회사의 기존 기관차와 새 기관차 사이에서 가장 짧은 경로의 노선을 임대합니다.</li>
+</ul>
+<div class="box example"><b>예시</b> 파랑 회사가 쿠엥카에서 발렌시아로 노선을 잇습니다. 어려운 칸에 있는 보라 회사의 노선 3개를 임대해 P12를, 쉬운 칸에 있는 빨강 회사의 노선 1개를 임대해 P2를 냅니다. 발렌시아에 기관차를 놓으며 은행에 P4를 냅니다. 파랑 회사는 모두 P18을 씁니다. 발렌시아는 대도시이므로 배당금 토큰을 2칸, 주가 토큰을 1칸 올립니다.</div>
+<h4>보너스</h4>
+<div class="table-wrap"><table>
+<tr><th>상황</th><th>효과</th></tr>
+<tr><td>도시에 건설</td><td>배당금 토큰을 1칸 올립니다</td></tr>
+<tr><td>대도시에 건설</td><td>배당금 토큰을 2칸 올리고, 주가 토큰을 오른쪽으로 1칸 옮깁니다</td></tr>
+<tr><td>배당금 토큰이 주가 증가 아이콘을 지남</td><td>주가 토큰을 오른쪽으로 1칸 옮깁니다</td></tr>
+<tr><td>대도시 5곳에 연결</td><td>특별 배당금을 1주당 지급합니다. 보라와 노랑 P15, 주황과 파랑 P12, 빨강 P10</td></tr>
+</table></div>
+<p>대도시 5곳 연결은 직접 놓은 노선과 임대한 노선을 모두 셉니다. 특별 배당금은 주주가 가진 주식 수만큼 받고, 팔리지 않은 주식의 몫은 회사의 자산 영역에 놓습니다.</p>
+<h4>주가 불이익</h4>
+<p>회사가 자기 건설 차례 동안 새로운 도시나 대도시에 하나도 연결하지 못하면, 플레이어들이 가진 그 회사의 주식 1주마다 주가가 1칸 내려갑니다.</p>
+<div class="box example"><b>예시</b> 플레이어들이 주식 3주를 가진 회사가 건설 차례 동안 새로운 도시나 대도시에 닿지 못했습니다. 주가 토큰을 왼쪽으로 3칸 옮깁니다.</div>
+<h4>배당금 지급</h4>
+<p>회사가 건설을 마치면 은행이 배당금을 지급합니다. 배당금 토큰 옆에서 그 회사 색의 금액을 찾아, 주주에게 가진 주식 1주마다 지급합니다. 팔리지 않은 주식의 몫은 회사의 자산 영역에 놓습니다.</p>
+<div class="box example"><b>예시</b> 보라 회사의 배당금은 1주당 P8입니다. 주식 4칸 중 초록이 2주, 분홍이 1주를 가지고 있습니다. 초록은 P16, 분홍은 P8을 받고, 팔리지 않은 1주의 몫 P8은 보라 회사의 자산 영역에 놓습니다.</div>
+<h3 id="end">게임 종료와 승리</h3>
+<ol>
+<li>마지막 건설 라운드가 끝나면 게임이 끝납니다.</li>
+<li>각 플레이어는 가진 현금에 주식 가치를 더합니다. 주식 1주의 가치는 그 회사의 현재 주가입니다.</li>
+<li>합계가 가장 큰 플레이어가 이깁니다. 동점이면 무승부입니다.</li>
+</ol>
+</section>
+
+<section class="chapter" id="qna">
+<h2><span class="no">4</span>잔룰 및 QnA</h2>
+<h3 id="small">잔룰</h3>
+<ul>
+<li>같은 칸에 한 회사의 기관차 2개를 놓을 수 없습니다.</li>
+<li>회사의 돈이 충분해도 주주가 반드시 건설할 필요는 없습니다.</li>
+<li>주주가 없는 회사는 건설 라운드에 노선을 건설하지 않습니다.</li>
+<li>회사의 자산은 게임이 끝날 때 플레이어의 점수에 더하지 않습니다.</li>
+</ul>
+<h3 id="qa">QnA</h3>
+<div class="box note"><b>Q. 한 주식 라운드에 주식을 여러 번 살 수 있나요?</b><br>A. 살 수 있습니다. 차례마다 1주씩 사고, 같은 회사의 주식은 한 라운드에 1주까지입니다.</div>
+<div class="box note"><b>Q. 패스한 뒤에 다시 살 수 있나요?</b><br>A. 그 주식 라운드에는 살 수 없습니다. 다음 주식 라운드부터 다시 참여합니다.</div>
+<div class="box note"><b>Q. 건설 비용은 내 현금으로 내나요?</b><br>A. 회사의 자산 영역에서 냅니다. 회사의 돈이 모자라면 건설할 수 없습니다.</div>
+<div class="box note"><b>Q. 도시에 있는 다른 회사의 노선도 임대할 수 있나요?</b><br>A. 임대할 수 없습니다. 쉬운 칸과 어려운 칸의 노선만 임대합니다.</div>
+<div class="box note"><b>Q. 임대료는 누가 받나요?</b><br>A. 노선을 가진 회사가 자산 영역으로 받습니다. 새 칸의 건설 비용은 은행에 냅니다.</div>
+</section>
+
+<section class="chapter" id="glossary">
+<h2><span class="no">A</span>용어집</h2>
+<dl class="gloss" id="gloss"></dl>
+</section>
+
+<footer>원본: 『Iberian Gauge』 게임 규칙서 한국어판. 세부 판정은 원본 규칙서를 따릅니다.</footer>
+</main>
+</div>
+<div class="tip-pop" id="pop"></div>
+<aside class="drawer" id="drawer" aria-label="수정 내역">
+  <header><b>수정 내역</b><button type="button" id="drawerClose">닫기</button></header>
+  <div class="list" id="chgList"></div>
+  <div class="foot">
+    <button type="button" class="primary" id="publishBtn" hidden>페이지에 저장</button>
+    <button type="button" class="primary" id="saveLog">내역 저장 (JSON)</button>
+    <button type="button" id="saveHtml">수정본 HTML 저장</button>
+    <button type="button" id="clearAll">모두 되돌리기</button>
+    <p class="pub-msg" id="publishMsg" aria-live="polite"></p>
+    <p class="pub-msg">지금까지 저장된 수정 기록: <span id="histCount">0</span>건</p>
+  </div>
+</aside>
+<script type="text/markdown" id="manualFallback" data-section="룰 설명" data-synced="2026-12-22">
+## 룰 설명
+
+원본 룰북을 정리한 설명 페이지입니다. 세부 판정은 원본 규칙서를 따릅니다.
+
+1. **목차** 왼쪽 목차에서 장을 누르면 그 장으로 갑니다. 목차 위 검색 칸에 쓰면 본문에서 찾습니다.
+2. **용어** 굵은 밑줄 용어에 마우스를 올리면 뜻이 뜹니다. 모든 용어는 맨 아래 용어집에 모여 있습니다.
+3. **인원별 세팅** 준비 장의 인원 탭을 누르면 그 인원의 세팅 표로 바뀝니다.
+4. **인쇄** 인쇄 버튼이나 `Ctrl` + `P`로 밝은 배경의 인쇄용 화면이 됩니다.
+5. **편집 모드** 왼쪽 **편집 모드**를 켜고 점선 상자를 눌러 본문을 바로 고칩니다. 고친 곳은 노란 줄로 표시되고 자동으로 기억됩니다.
+6. **저장** 왼쪽 **수정 내역**에서 저장합니다. 내 PC 파일로 열었을 때는 **내역 저장(JSON)** 이나 **수정본 HTML 저장**, claude.ai 웹 페이지에서는 **페이지에 저장**을 씁니다. **모두 되돌리기**는 두 번 눌러야 동작합니다.
+</script>
+<script id="manualPane">
+/* 사용법 패널 — 화면 ↔ 기능 설명
+   원본: system/tools/manual-pane.js. sync-manual.js가 각 HTML의 <script id="manualPane">에 같은 글로 넣는다. HTML 안의 사본은 직접 고치지 않는다.
+   사용법 글: 같은 HTML의 <script type="text/markdown" id="manualFallback" data-section="화면 이름">. 이것도 sync-manual.js가 채운다.
+   화면 구조는 건드리지 않고 body 끝에 패널 하나를 덧붙인다(DOMContentLoaded 뒤). */
+(function () {
+  if (window.__manualPane) return;
+  window.__manualPane = true;
+
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function inline(t) {
+    return esc(t).replace(/`([^`]+)`/g, '<kbd>$1</kbd>').replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>')
+      .replace(/\[추정\]/g, '<span class="mp-est">추정</span>');
+  }
+  function mdToHtml(md) {
+    var L = md.replace(/\r/g, '').split('\n'), out = [], i = 0;
+    var isTable = function (l) { return /^\s*\|.*\|\s*$/.test(l); };
+    while (i < L.length) {
+      var l = L[i], m;
+      if (/^---\s*$/.test(l) && i === 0) { i++; while (i < L.length && !/^---\s*$/.test(L[i])) i++; i++; continue; } // 앞머리 건너뛰기
+      if (/^```/.test(l)) { var b = []; i++; while (i < L.length && !/^```/.test(L[i])) b.push(L[i++]); i++; out.push('<pre>' + esc(b.join('\n')) + '</pre>'); continue; }
+      if ((m = l.match(/^(#{1,6})\s+(.*)$/))) { var n = Math.min(m[1].length + 1, 6); out.push('<h' + n + '>' + inline(m[2]) + '</h' + n + '>'); i++; continue; }
+      if (isTable(l)) {
+        var rows = []; while (i < L.length && isTable(L[i])) rows.push(L[i++]);
+        var cells = function (r) { return r.trim().replace(/^\||\|$/g, '').split('|').map(function (c) { return c.trim(); }); };
+        var h = '<table><thead><tr>' + cells(rows[0]).map(function (c) { return '<th>' + inline(c) + '</th>'; }).join('') + '</tr></thead><tbody>';
+        rows.slice(1).filter(function (r) { return !/^\s*\|[\s:|-]+\|\s*$/.test(r); }).forEach(function (r) {
+          h += '<tr>' + cells(r).map(function (c) { return '<td>' + inline(c) + '</td>'; }).join('') + '</tr>';
+        });
+        out.push(h + '</tbody></table>'); continue;
+      }
+      if (/^>\s?/.test(l)) { var q = []; while (i < L.length && /^>\s?/.test(L[i])) q.push(L[i++].replace(/^>\s?/, '')); out.push('<blockquote>' + q.map(inline).join('<br>') + '</blockquote>'); continue; }
+      if (/^\s*([-*]|\d+\.)\s+/.test(l)) {
+        var ol = /^\s*\d+\./.test(l), items = [];
+        while (i < L.length && /^\s*([-*]|\d+\.)\s+/.test(L[i])) {
+          var sub = /^\s{2,}/.test(L[i]), txt = inline(L[i].replace(/^\s*([-*]|\d+\.)\s+/, ''));
+          if (sub && items.length) items[items.length - 1] += '<ul><li>' + txt + '</li></ul>'; else items.push(txt);
+          i++;
+        }
+        out.push((ol ? '<ol>' : '<ul>') + items.map(function (x) { return '<li>' + x + '</li>'; }).join('') + (ol ? '</ol>' : '</ul>')); continue;
+      }
+      if (!l.trim()) { i++; continue; }
+      var p = []; while (i < L.length && L[i].trim() && !/^(#|```|>|\s*([-*]|\d+\.)\s|\s*\|)/.test(L[i])) p.push(L[i++]);
+      out.push('<p>' + p.map(inline).join('<br>') + '</p>');
+    }
+    return out.join('\n');
+  }
+
+  var CSS =
+    '#mp-root{--mp-bg:#f6f6f3;--mp-panel:#fff;--mp-ink:#1d1d1b;--mp-muted:#6b6b66;--mp-line:#deded8;--mp-soft:#f0f0ec;--mp-acc:#2f5bd3;--mp-acc-soft:#e7edfc;' +
+    'font:15px/1.65 Pretendard,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;color:var(--mp-ink)}' +
+    '@media (prefers-color-scheme:dark){#mp-root{--mp-bg:#151514;--mp-panel:#1e1e1c;--mp-ink:#ecebe6;--mp-muted:#a3a29b;--mp-line:#373733;--mp-soft:#262624;--mp-acc:#86a2f2;--mp-acc-soft:#232c45}}' +
+    '#mp-root *{box-sizing:border-box}' +
+    '#mp-root .mp-body,#mp-root .mp-body h2,#mp-root .mp-body h3,#mp-root .mp-body h4,#mp-root .mp-body p,#mp-root .mp-body li,#mp-root .mp-body td,#mp-root .mp-body b,#mp-root .mp-bar b{color:var(--mp-ink);background:none;text-shadow:none;font-family:inherit;letter-spacing:normal;text-transform:none}' +
+    '#mp-root .mp-body h2::before,#mp-root .mp-body h3::before,#mp-root .mp-body h2::after,#mp-root .mp-body h3::after{content:none}' +
+    '#mp-root .mp-open{position:fixed;left:14px;bottom:14px;z-index:2147482000;font:inherit;font-size:13.5px;border:1px solid var(--mp-line);background:var(--mp-panel);color:var(--mp-ink);padding:6px 14px;border-radius:99px;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.12)}' +
+    '#mp-root .mp-open:hover{border-color:var(--mp-acc);color:var(--mp-acc)}' +
+    '#mp-root .mp-pane{position:fixed;inset:0;z-index:2147482001;background:var(--mp-bg);overflow:auto;transform:translateX(-100%);transition:transform .32s ease;visibility:hidden}' +
+    '#mp-root.on .mp-pane{transform:none;visibility:visible}' +
+    '#mp-root .mp-bar{position:sticky;top:0;display:flex;align-items:center;gap:12px;padding:10px 24px;background:var(--mp-bg);border-bottom:1px solid var(--mp-line)}' +
+    '#mp-root .mp-bar b{font-size:14px}#mp-root .mp-bar span{flex:1}' +
+    '#mp-root .mp-try{font:inherit;font-size:13.5px;border:1px solid var(--mp-acc);background:var(--mp-acc);color:#fff;padding:6px 16px;border-radius:8px;cursor:pointer}' +
+    '@media (prefers-color-scheme:dark){#mp-root .mp-try{color:#10162a}}' +
+    '#mp-root .mp-body{max-width:820px;margin:0 auto;padding:24px 24px 80px}' +
+    '#mp-root .mp-body h2{font-size:20px;margin:0 0 12px}#mp-root .mp-body h3{font-size:16px;margin:20px 0 8px}' +
+    '#mp-root .mp-body p{margin:0 0 12px}#mp-root .mp-body ol,#mp-root .mp-body ul{padding-left:1.5em;margin:0 0 12px;display:grid;gap:8px}' +
+    '#mp-root .mp-body li b:first-child{display:block}' +
+    '#mp-root .mp-body table{border-collapse:collapse;width:100%;margin:0 0 12px;font-size:14px}' +
+    '#mp-root .mp-body th,#mp-root .mp-body td{border-bottom:1px solid var(--mp-line);padding:6px 10px;text-align:left;vertical-align:top}' +
+    '#mp-root .mp-body th{background:var(--mp-soft);color:var(--mp-muted);font-size:12.5px}' +
+    '#mp-root .mp-body blockquote{margin:0 0 12px;padding:8px 12px;border-left:3px solid var(--mp-line);color:var(--mp-muted)}' +
+    '#mp-root kbd{font-family:ui-monospace,Consolas,monospace;font-size:12.5px;color:var(--mp-ink);background:var(--mp-soft);border:1px solid var(--mp-line);border-radius:5px;padding:0 5px;box-shadow:none}' +
+    '#mp-root .mp-est{font-size:11px;padding:0 6px;border-radius:5px;background:#fbf4dc;color:#a07a00}' +
+    '#mp-root .mp-note{font-size:12.5px;color:var(--mp-muted);border-top:1px solid var(--mp-line);padding-top:12px;margin-top:24px;display:flex;justify-content:space-between;gap:12px;align-items:center}' +
+    '@media print{#mp-root{display:none!important}}';
+
+  function init() {
+    var fb = document.getElementById('manualFallback');
+    if (!fb) return;
+    var section = fb.getAttribute('data-section') || '사용법';
+    var synced = fb.getAttribute('data-synced') || '';
+    var source = fb.getAttribute('data-source');
+    var from = source ? '<b>' + esc(source.split('/').pop()) + '</b>의 사본입니다' : '<b>사용 매뉴얼.md</b>의 "' + esc(section) + '" 사본입니다';
+    var md = fb.textContent.replace(/<\\\/script/gi, '<\/script');
+    var key = 'mp-seen:' + location.pathname + ':' + section;
+
+    var st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
+    var root = document.createElement('div'); root.id = 'mp-root';
+    root.innerHTML =
+      '<button type="button" class="mp-open" title="이 화면의 사용법">‹ 사용법</button>' +
+      '<div class="mp-pane" role="dialog" aria-label="사용법 · ' + esc(section) + '">' +
+      '<div class="mp-bar"><b>사용법 · ' + esc(section) + '</b><span></span><button type="button" class="mp-try">사용해보기 ›</button></div>' +
+      '<div class="mp-body">' + mdToHtml(md) +
+      '<div class="mp-note"><span>이 글은 ' + from + (synced ? ' · 맞춘 날 ' + esc(synced) : '') + '.</span>' +
+      '<button type="button" class="mp-try">사용해보기 ›</button></div></div></div>';
+    document.body.appendChild(root);
+
+    function open() { root.classList.add('on'); }
+    function close() { root.classList.remove('on'); try { localStorage.setItem(key, '1'); } catch (e) {} }
+    root.querySelector('.mp-open').addEventListener('click', open);
+    root.querySelectorAll('.mp-try').forEach(function (b) { b.addEventListener('click', close); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && root.classList.contains('on')) close(); });
+    var seen = false; try { seen = localStorage.getItem(key) === '1'; } catch (e) {}
+    if (!seen) open();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
+</script>
+<script id="gameBar" data-game="이베리안 게이지" data-game-id="iberiangauge" data-page="rule" data-base="./" data-accent="#d08a45">
+/* 게임 묶음 바 — 한 게임의 화면들(룰 설명, 룰 설명 대본, 테스트 플레이)을 한 묶음으로 잇고 보드게임 목록으로 돌아가는 버튼
+   원본: system/tools/game-bar.js. sync-manual.js(HTML)와 build-pages.js(만든 페이지)가 각 화면의 <script id="gameBar">에 같은 글로 넣는다. 사본은 직접 고치지 않는다.
+   설정: <script id="gameBar" data-game="게임 이름" data-game-id="목록 화면 아이디" data-page="rule|script|test" data-base="게임 폴더까지의 상대 경로(./ 또는 ../)" data-accent="#색">
+   화면 구조는 건드리지 않고 오른쪽 아래에 고정된 바 하나를 덧붙인다(DOMContentLoaded 뒤). */
+(function () {
+  if (window.__gameBar) return;
+  window.__gameBar = true;
+  function init() {
+    var cfg = document.getElementById('gameBar');
+    if (!cfg) return;
+    var game = cfg.getAttribute('data-game') || '';
+    var id = cfg.getAttribute('data-game-id') || '';
+    var page = cfg.getAttribute('data-page') || '';
+    var base = cfg.getAttribute('data-base') || './';
+    var accent = cfg.getAttribute('data-accent') || '#2aa598';
+    var items = [
+      { k: 'list', t: '← 보드게임 목록', href: base + '../../01_보드게임 리스트/index.html' + (id ? '#' + id : '') },
+      { k: 'rule', t: '룰 설명', href: base + 'index.html' }
+    ];
+    var st = document.createElement('style');
+    st.textContent =
+      '#gb-root{position:fixed;right:14px;bottom:14px;z-index:2147482500;display:flex;align-items:center;gap:2px;padding:4px;border-radius:12px;' +
+      'background:rgba(11,15,20,.92);border:1px solid #253241;box-shadow:0 4px 18px rgba(0,0,0,.35);font:13px/1.4 Pretendard,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;backdrop-filter:blur(6px)}' +
+      '#gb-root .gb-name{color:#8a9aab;padding:0 8px 0 6px;font-size:12px;white-space:nowrap}' +
+      '#gb-root a,#gb-root span.gb-on{display:inline-block;padding:5px 11px;border-radius:8px;color:#dbe4ee;text-decoration:none;white-space:nowrap}' +
+      '#gb-root a:hover{background:#18212c}' +
+      '#gb-root span.gb-on{background:' + accent + ';color:#0b0f14;font-weight:600}' +
+      '#gb-root a.gb-list{color:' + accent + ';font-weight:600}' +
+      '@media print{#gb-root{display:none!important}}';
+    document.head.appendChild(st);
+    var root = document.createElement('nav');
+    root.id = 'gb-root'; root.setAttribute('aria-label', game + ' 화면 묶음');
+    var name = document.createElement('span'); name.className = 'gb-name'; name.textContent = game;
+    items.forEach(function (it, i) {
+      var el;
+      if (it.k === page) { el = document.createElement('span'); el.className = 'gb-on'; el.setAttribute('aria-current', 'page'); }
+      else { el = document.createElement('a'); el.href = it.href; if (it.k === 'list') el.className = 'gb-list'; }
+      el.textContent = it.t;
+      root.appendChild(el);
+      if (i === 0) root.appendChild(name);
+    });
+    document.body.appendChild(root);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
+</script>
+<script type="application/json" id="edit-log">[]</script>
+<script id="s-capture">window.__PRISTINE=document.body.innerHTML;</script>
+
+<script id="s-main">
+/* ===== 게임별 용어 사전: 게임마다 이 객체만 채웁니다 ===== */
+const GLOSSARY = {
+  "주식": "철도 회사의 지분. 계획 타일의 주식 칸에 놓은 큐브 1개가 1주입니다.",
+  "우선 거래 토큰": "주식 라운드에서 첫 차례를 하는 플레이어가 가집니다.",
+  "자산 영역": "철도 회사의 돈과 쓰지 않은 기관차를 놓는, 계획 타일 옆의 자리.",
+  "주가": "주식 1주를 사는 값이자 게임이 끝날 때의 가치.",
+  "배당금": "회사가 건설을 마친 뒤 주식 1주마다 지급하는 돈.",
+  "대도시": "철도 회사가 시작하는 칸. 건설하면 배당금이 2칸, 주가가 1칸 오릅니다.",
+  "도시": "건설하면 배당금이 1칸 오르는 칸.",
+  "임대": "다른 회사의 노선을 돈을 내고 이용해 떨어진 칸에 연결하는 것.",
+  "계획 순서": "건설 순서. 가장 위 계획 타일의 위쪽 주식 칸부터 아래로 진행합니다."
+};
+
+/* ===== 이하 공통 스크립트(수정 불필요) ===== */
+(function(){
+  // 웹(artifact)에서는 인쇄 창을 열 수 없어 인쇄 버튼을 숨깁니다
+  if(location.protocol!=='file:'){const pb=document.getElementById('printBtn'); if(pb) pb.hidden=true;}
+  // 목차 자동 생성
+  const list=document.getElementById('toc-list');
+  const heads=[...document.querySelectorAll('main h2, main h3')];
+  heads.forEach((h,i)=>{
+    // h2는 감싼 section, .phase 안의 h3는 그 상자, 나머지는 제목 자신을 목적지로 씁니다
+    const target = h.tagName==='H2' ? h.closest('section') : (h.parentElement.classList.contains('phase') ? h.parentElement : h);
+    if(!target.id) target.id='h-'+i;
+    const id = target.id;
+    const li=document.createElement('li'); li.className=h.tagName.toLowerCase();
+    const a=document.createElement('a'); a.href='#'+id; a.textContent=h.tagName==='H2' ? h.textContent.replace(/^([0-9A-Z])/,'$1. ') : h.textContent; a.dataset.id=id;
+    li.appendChild(a); list.appendChild(li);
+  });
+  // 현재 위치 강조
+  const links=[...list.querySelectorAll('a')];
+  const targets=links.map(a=>document.getElementById(a.dataset.id)).filter(Boolean);
+  const spy=()=>{
+    let cur=targets[0];
+    for(const t of targets){ if(t.getBoundingClientRect().top<120) cur=t; }
+    links.forEach(a=>a.classList.toggle('active',cur&&a.dataset.id===cur.id));
+  };
+  addEventListener('scroll',spy,{passive:true}); spy();
+  // 모바일 메뉴
+  const toc=document.getElementById('toc');
+  document.getElementById('menuBtn').onclick=()=>toc.classList.toggle('open');
+  list.addEventListener('click',()=>toc.classList.remove('open'));
+  // 탭 (인원별 세팅 등): data-tab 버튼 ↔ data-panel 패널
+  document.querySelectorAll('[data-tabs]').forEach(box=>{
+    const btns=[...box.querySelectorAll('[data-tab]')];
+    const pick=k=>{btns.forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===k));
+      box.querySelectorAll('[data-panel]').forEach(p=>p.classList.toggle('on',p.dataset.panel===k));};
+    btns.forEach(b=>b.onclick=()=>pick(b.dataset.tab));
+    pick((btns.find(b=>b.getAttribute('aria-selected')==='true')||btns[0]).dataset.tab);
+  });
+  // 용어 툴팁
+  const pop=document.getElementById('pop');
+  document.querySelectorAll('b.t').forEach(el=>{
+    const d=GLOSSARY[el.textContent.trim()]; if(!d) return;
+    el.setAttribute('title',d); el.tabIndex=0;
+    const show=()=>{el.removeAttribute('title');pop.innerHTML='<strong>'+el.textContent+'</strong><br>'+d;pop.style.display='block';
+      const r=el.getBoundingClientRect();let x=Math.min(r.left,innerWidth-316),y=r.bottom+6;
+      if(y+90>innerHeight) y=r.top-pop.offsetHeight-6; pop.style.left=Math.max(8,x)+'px';pop.style.top=y+'px';};
+    const hide=()=>{pop.style.display='none';el.setAttribute('title',d);};
+    el.addEventListener('mouseenter',show);el.addEventListener('mouseleave',hide);
+    el.addEventListener('focus',show);el.addEventListener('blur',hide);
+  });
+  // 용어집 자동 생성
+  const gl=document.getElementById('gloss');
+  Object.keys(GLOSSARY).sort((a,b)=>a.localeCompare(b,'ko')).forEach(k=>{
+    gl.insertAdjacentHTML('beforeend','<dt>'+k+'</dt><dd>'+GLOSSARY[k]+'</dd>');
+  });
+  // 본문 검색 (Enter: 다음 결과로)
+  const q=document.getElementById('q'); let hits=[],idx=-1;
+  const clear=()=>{document.querySelectorAll('mark.hl').forEach(m=>m.replaceWith(m.textContent));document.querySelector('main').normalize();};
+  q.addEventListener('keydown',e=>{
+    if(e.key!=='Enter') return; e.preventDefault();
+    const term=q.value.trim(); if(!term){clear();return;}
+    if(q.dataset.last!==term){
+      clear(); hits=[]; idx=-1; q.dataset.last=term;
+      const w=document.createTreeWalker(document.querySelector('main'),NodeFilter.SHOW_TEXT);
+      const nodes=[];while(w.nextNode()) if(w.currentNode.nodeValue.includes(term)) nodes.push(w.currentNode);
+      nodes.forEach(n=>{const parts=n.nodeValue.split(term);const f=document.createDocumentFragment();
+        parts.forEach((p,i)=>{f.append(p);if(i<parts.length-1){const m=document.createElement('mark');m.className='hl';m.textContent=term;f.append(m);hits.push(m);}});
+        n.replaceWith(f);});
+    }
+    if(!hits.length) return;
+    idx=(idx+1)%hits.length; hits[idx].scrollIntoView({block:'center'}); toc.classList.remove('open');
+  });
+})();
+</script>
+<script id="s-edit">
+/* ===== 편집 모드 + 수정 내역 (공통, 수정 불필요) =====
+   - '편집 모드'를 켜면 본문 문단·목록·표 칸·제목을 직접 고칠 수 있습니다.
+   - 고친 내용은 이 브라우저에 자동 저장되고, '수정 내역'에서 원본과 비교·메모할 수 있습니다.
+   - '내역 저장'으로 만든 JSON 파일을 이 폴더에 두면 Claude가 무엇이 틀렸는지 확인해 원본에 반영합니다. */
+(function(){
+  const GAME = document.title;
+  const KEY = 'rulebook-edits:' + location.pathname;
+  const SEL = 'main h1, main h2, main h3, main h4, main p, main li, main th, main td, main dt, main .box';
+  const SKIP = '#gloss, .tab-bar, .edit-banner, footer';
+  const store = {
+    load(){ try{ return JSON.parse(localStorage.getItem(KEY)||'{}'); }catch(e){ return {}; } },
+    save(o){ try{ localStorage.setItem(KEY, JSON.stringify(o)); }catch(e){} }
+  };
+  // 검색 강조 등 화면용 표시는 비교에서 제외
+  const clean = el => { const c=el.cloneNode(true);
+    c.querySelectorAll('mark.hl').forEach(m=>m.replaceWith(m.textContent));
+    c.querySelectorAll('b.t').forEach(b=>{b.removeAttribute('title');b.removeAttribute('tabindex');});
+    c.querySelectorAll('[data-eid]').forEach(x=>{x.removeAttribute('data-eid');x.removeAttribute('contenteditable');x.classList.remove('edited');if(!x.className)x.removeAttribute('class');});
+    return c; };
+  const html = el => clean(el).innerHTML.trim();
+  const text = el => clean(el).textContent.replace(/\s+/g,' ').trim();
+
+  // 편집 단위 지정: 가장 바깥 요소만 (중첩 목록은 바깥 li 하나로)
+  const all=[...document.querySelectorAll(SEL)].filter(el=>!el.closest(SKIP));
+  const units=all.filter(el=>!all.some(o=>o!==el && o.contains(el)));
+  const orig={};
+  const where={};
+  units.forEach((el,i)=>{
+    const sec=el.closest('section'); const id=(sec&&sec.id||'top')+'-'+i;
+    el.dataset.eid=id; orig[id]={html:html(el),text:text(el)};
+    // 위치 설명: 장 제목 > 가장 가까운 소제목
+    let h=null; const hs=sec?[...sec.querySelectorAll('h2,h3,h4')]:[];
+    for(const x of hs){ if(x===el||x.compareDocumentPosition(el)&Node.DOCUMENT_POSITION_FOLLOWING) h=x; }
+    const h2=sec&&sec.querySelector('h2');
+    where[id]=[h2&&text(h2).replace(/^([0-9A-Z])/,'$1. '), h&&h!==h2&&text(h)].filter(Boolean).join(' > ');
+    if(el.closest('[data-panel]')) where[id]+=' ['+el.closest('[data-panel]').querySelector('.tab-title').textContent+' 탭]';
+  });
+
+  // 파일 내용이 바뀌어 원문이 달라진 항목의 옛 수정은 엉뚱한 곳에 붙지 않도록 버립니다
+  let edits=store.load();          // {eid:{html,memo,orig}}
+  const byId=id=>document.querySelector('[data-eid="'+id+'"]');
+  Object.entries(edits).forEach(([id,e])=>{ const el=byId(id); if(el&&orig[id]&&(!e.orig||e.orig===orig[id].text)){ el.innerHTML=e.html; el.classList.add('edited'); } else delete edits[id]; });
+
+  const countEl=document.getElementById('editCount');
+  const refresh=()=>{ countEl.textContent=Object.keys(edits).length; if(drawer.classList.contains('open')) render(); };
+  const record=el=>{ const id=el.dataset.eid; const now=html(el);
+    if(now===orig[id].html){ if(edits[id]&&!edits[id].memo) delete edits[id]; else if(edits[id]) edits[id].html=now; }
+    else edits[id]={...(edits[id]||{}),html:now,orig:orig[id].text};
+    el.classList.toggle('edited',!!edits[id]&&now!==orig[id].html); store.save(edits); refresh(); };
+
+  // 편집 모드 전환
+  const btn=document.getElementById('editBtn');
+  const setMode=on=>{ document.body.classList.toggle('editing',on); btn.classList.toggle('on',on);
+    btn.textContent=on?'편집 끄기':'편집 모드';
+    units.forEach(el=>{ if(on) el.setAttribute('contenteditable','true'); else el.removeAttribute('contenteditable'); }); };
+  btn.onclick=()=>setMode(!document.body.classList.contains('editing'));
+  units.forEach(el=>{ el.addEventListener('input',()=>record(el)); el.addEventListener('blur',()=>record(el)); });
+  // 편집 중 링크/용어 클릭이 이동하지 않도록
+  document.addEventListener('click',e=>{ if(document.body.classList.contains('editing')&&e.target.closest('main a')) e.preventDefault(); },true);
+
+  // 수정 내역 서랍
+  const drawer=document.getElementById('drawer'), list=document.getElementById('chgList');
+  const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+  function render(){
+    const ids=Object.keys(edits);
+    if(!ids.length){ list.innerHTML='<p class="empty">아직 고친 곳이 없습니다. 편집 모드를 켜고 본문을 직접 고쳐 보세요.</p>'; return; }
+    list.innerHTML=ids.map(id=>{ const el=byId(id); const now=el?text(el):'';
+      return '<div class="chg" data-id="'+id+'"><div class="where">'+esc(where[id]||id)+'</div>'+
+        '<del>'+esc(orig[id].text)+'</del>'+(now!==orig[id].text?'<ins>'+esc(now)+'</ins>':'<ins style="color:var(--muted)">(내용 변경 없음, 메모만)</ins>')+
+        '<textarea placeholder="왜 고쳤는지 메모 (선택)">'+esc(edits[id].memo||'')+'</textarea>'+
+        '<div class="row"><button data-act="go">위치로</button><button data-act="undo">원래대로</button></div></div>'; }).join('');
+  }
+  list.addEventListener('input',e=>{ const c=e.target.closest('.chg'); if(e.target.tagName==='TEXTAREA'&&c){ edits[c.dataset.id].memo=e.target.value; store.save(edits); } });
+  list.addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; const id=b.closest('.chg').dataset.id; const el=byId(id);
+    if(b.dataset.act==='go'){ const p=el.closest('[data-panel]'); if(p) document.querySelector('[data-tab="'+p.dataset.panel+'"]').click();
+      drawer.classList.remove('open'); el.scrollIntoView({block:'center'}); el.focus&&el.focus(); }
+    if(b.dataset.act==='undo'){ el.innerHTML=orig[id].html; el.classList.remove('edited'); delete edits[id]; store.save(edits); refresh(); render(); } });
+  document.getElementById('chgBtn').onclick=()=>{ render(); drawer.classList.add('open'); };
+  document.getElementById('drawerClose').onclick=()=>drawer.classList.remove('open');
+
+  // 파일로 저장: 가능하면 저장 위치를 고르는 창, 아니면 다운로드
+  async function saveFile(name,content,type){
+    const blob=new Blob([content],{type});
+    if(window.showSaveFilePicker){ try{ const h=await showSaveFilePicker({suggestedName:name});
+      const w=await h.createWritable(); await w.write(blob); await w.close(); return; }catch(e){ if(e.name==='AbortError') return; } }
+    const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click();
+    setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1000);
+  }
+  const stamp=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'_'+p(d.getHours())+p(d.getMinutes());};
+  document.getElementById('saveLog').onclick=()=>{
+    const changes=Object.keys(edits).map(id=>{ const el=byId(id); return {id, 위치:where[id], 원본:orig[id].text, 수정:el?text(el):'', 메모:edits[id].memo||'', 원본HTML:orig[id].html, 수정HTML:el?html(el):''}; });
+    const log={게임:GAME, 파일:decodeURIComponent(location.pathname.split('/').slice(-2).join('/')), 저장시각:new Date().toISOString(), 수정개수:changes.length, 수정내역:changes};
+    saveFile('수정내역_'+stamp()+'.json', JSON.stringify(log,null,2), 'application/json');
+  };
+  document.getElementById('saveHtml').onclick=()=>{
+    const d=document.documentElement.cloneNode(true);
+    d.querySelector('body').classList.remove('editing');
+    d.querySelectorAll('[data-eid]').forEach(x=>{x.removeAttribute('data-eid');x.removeAttribute('contenteditable');x.classList.remove('edited');if(!x.className)x.removeAttribute('class');});
+    d.querySelectorAll('mark.hl').forEach(m=>m.replaceWith(m.textContent));
+    d.querySelector('#toc-list').innerHTML=''; d.querySelector('#gloss').innerHTML='';
+    d.querySelector('#drawer').classList.remove('open');
+    d.querySelectorAll('.tip-pop').forEach(p=>p.style.display='none');
+    saveFile('index_수정본_'+stamp()+'.html','<!doctype html>\n'+d.outerHTML,'text/html');
+  };
+  // 되돌리기는 두 번 눌러야 실행 (실수 방지)
+  const clr=document.getElementById('clearAll'); let armed=null;
+  clr.onclick=()=>{ if(!armed){ clr.textContent='한 번 더 누르면 모두 되돌립니다'; armed=setTimeout(()=>{armed=null;clr.textContent='모두 되돌리기';},4000); return; }
+    clearTimeout(armed); armed=null; clr.textContent='모두 되돌리기';
+    Object.keys(edits).forEach(id=>{ const el=byId(id); if(el){ el.innerHTML=orig[id].html; el.classList.remove('edited'); } });
+    edits={}; store.save(edits); refresh(); render(); };
+
+  /* ---- 웹 페이지(artifact)에서: '페이지에 저장'으로 고친 내용을 바로 반영 ----
+     저장하면 원본 위에 수정이 합쳐진 새 버전이 올라가고, 수정 기록은 #edit-log 에 쌓여 Claude가 읽습니다. */
+  const HEAD='<meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>';
+  const pubBtn=document.getElementById('publishBtn'), pubMsg=document.getElementById('publishMsg');
+  const logEl=document.getElementById('edit-log');
+  const savedLog=(()=>{ try{ return JSON.parse(logEl.textContent||'[]'); }catch(e){ return []; } })();
+  const histEl=document.getElementById('histCount'); if(histEl) histEl.textContent=savedLog.length;
+  function buildDoc(){
+    const src=(window.__PRISTINE||'');
+    const body=src.slice(Math.max(0,src.indexOf('<title>'))).replace(/<script id="s-capture">[\s\S]*?<\/script>/,'');
+    const tpl=document.createElement('template'); tpl.innerHTML=body;
+    const a2=[...tpl.content.querySelectorAll(SEL)].filter(el=>!el.closest(SKIP));
+    const u2=a2.filter(el=>!a2.some(o=>o!==el && o.contains(el)));
+    const now=new Date().toISOString(), entries=[];
+    Object.keys(edits).forEach(id=>{ const i=units.findIndex(u=>u.dataset.eid===id), el=units[i], t=u2[i]; if(!el||!t) return;
+      const after=html(el); if(after!==orig[id].html) t.innerHTML=after;
+      entries.push({시각:now, 위치:where[id], 원본:orig[id].text, 수정:text(el), 메모:edits[id].memo||''}); });
+    const lg=tpl.content.getElementById('edit-log');
+    if(lg) lg.textContent=JSON.stringify(savedLog.concat(entries),null,1).replace(/<\//g,'<\\/');
+    const box=document.createElement('div'); box.appendChild(tpl.content);
+    const tail=['s-capture','s-main','s-edit'].map(i=>document.getElementById(i).outerHTML).join('\n');
+    return '<!doctype html><html><head>'+HEAD+'</head><body>'+box.innerHTML+'\n'+tail+'\n</body></html>';
+  }
+  (async()=>{
+    const art = window.claude && window.claude.use ? await window.claude.use('artifact') : null;
+    if(!art) return;                      // 내 PC 파일로 열었을 때는 기존 파일 저장 방식 유지
+    document.body.classList.add('web');
+    pubBtn.hidden=false; document.getElementById('saveLog').hidden=true; document.getElementById('saveHtml').hidden=true;
+    pubBtn.onclick=async()=>{
+      if(!Object.keys(edits).length){ pubMsg.textContent='저장할 수정이 없습니다.'; return; }
+      pubBtn.disabled=true; pubMsg.textContent='저장 중…';
+      try{ await art.publish(buildDoc()); try{ localStorage.removeItem(KEY); }catch(e){} pubMsg.textContent='저장했습니다. 새 버전으로 다시 불러옵니다.'; }
+      catch(e){ pubBtn.disabled=false;
+        pubMsg.textContent = e&&e.code==='conflict' ? '다른 곳에서 먼저 저장되어 최신 버전으로 다시 불러옵니다. 고친 내용은 이 브라우저에 남아 있습니다.'
+          : (e&&(e.code==='not_writer'||e.code==='not_granted')) ? '이 화면은 읽기 전용이라 저장할 수 없습니다.'
+          : '저장하지 못했습니다('+(e&&e.code||'오류')+'). 잠시 뒤 다시 눌러 주세요.'; }
+    };
+  })();
+  refresh();
+})();
+</script>
+
+</body></html>
