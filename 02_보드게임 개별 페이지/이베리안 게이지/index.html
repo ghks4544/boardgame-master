@@ -235,8 +235,22 @@ body.editing .edit-banner{display:block}
 </header>
 
 <section class="chapter" id="theme">
-<h2><span class="no">1</span>테마 / 주요 게임 세팅</h2>
+<h2><span class="no">1</span>테마 소개</h2>
 <p class="lead">이베리아반도에 철도를 놓는 다섯 철도 회사에 투자하는 게임입니다. 플레이어는 회사의 <b class="t">주식</b>을 사고, 주주로서 노선을 건설해 회사의 가치를 키웁니다. 게임이 끝났을 때 현금과 주식 가치의 합이 가장 큰 사람이 이깁니다.</p>
+</section>
+
+<section class="chapter" id="core">
+<h2><span class="no">2</span>핵심 메커니즘</h2>
+<ul>
+<li><b>주식 투자</b>: 주식 라운드에 철도 회사의 주식을 삽니다. 주식을 산 돈은 은행이 아니라 그 회사의 <b class="t">자산 영역</b>으로 들어가 노선을 건설하는 돈이 됩니다.</li>
+<li><b>주주가 하는 노선 건설</b>: 건설 라운드에는 주식 1주마다 그 주인이 회사의 노선을 1칸 넓힐 수 있습니다. 한 회사에 주주가 여러 명이면 같은 노선을 함께 넓힙니다.</li>
+<li><b>노선 임대</b>: 다른 회사의 노선을 돈을 내고 이용해 멀리 떨어진 칸에 연결합니다.</li>
+<li><b>오르내리는 회사 가치</b>: 도시와 대도시에 연결하면 배당금과 주가가 오릅니다. 건설 차례 동안 새로운 도시나 대도시에 연결하지 못하면 주가가 내려갑니다.</li>
+</ul>
+</section>
+
+<section class="chapter" id="setup">
+<h2><span class="no">3</span>게임 준비</h2>
 <h3 id="parts">구성물</h3>
 <div class="table-wrap"><table>
 <tr><th>구성물</th><th>개수</th><th>설명</th></tr>
@@ -251,7 +265,7 @@ body.editing .edit-banner{display:block}
 <tr><td>우선 거래 토큰</td><td>1개</td><td>주식 라운드의 첫 차례를 나타냅니다</td></tr>
 <tr><td>라운드 마커</td><td>1개</td><td>라운드 트랙에 놓습니다</td></tr>
 </table></div>
-<h3 id="setup">세팅 순서</h3>
+<h3 id="setup-steps">세팅 순서</h3>
 <ol>
 <li>게임 보드를 테이블 가운데에 놓습니다.</li>
 <li>철도 회사 계획 타일 5개를 보드 왼쪽 계획 트랙을 따라 무작위 순서로 놓습니다. 모든 타일의 화살표가 보드 아래쪽을 향하게 합니다.</li>
@@ -267,31 +281,8 @@ body.editing .edit-banner{display:block}
 <p>3명, 4명, 5명 모두 세팅이 같습니다. 플레이어 한 명이 받는 돈과 주식 큐브도 인원과 상관없이 같습니다.</p>
 </section>
 
-<section class="chapter" id="resource">
-<h2><span class="no">2</span>핵심 자원</h2>
-<h3 id="money">돈: 내 현금과 회사 자산</h3>
-<ul>
-<li>플레이어의 현금과 철도 회사의 돈은 따로 관리합니다. 회사의 돈은 그 회사의 자산 영역에 놓습니다.</li>
-<li>주식을 살 때는 내 현금을 회사의 자산 영역에 냅니다.</li>
-<li>노선을 건설할 때는 회사의 자산 영역에 있는 돈으로 냅니다.</li>
-</ul>
-<h3 id="share">주식</h3>
-<ul>
-<li>계획 타일의 주식 칸에 놓인 내 큐브 1개가 그 회사의 주식 1주입니다.</li>
-<li>주식 1주마다 배당금을 받고, 건설 라운드에 노선을 1칸 넓힐 수 있습니다.</li>
-<li>게임이 끝나면 주식 1주는 그 회사의 주가만큼 가치가 있습니다.</li>
-</ul>
-<h3 id="price">주가</h3>
-<ul>
-<li>주가 트랙에 놓인 토큰의 위치가 그 회사의 <b class="t">주가</b>입니다. 주식을 사는 값이고, 게임이 끝날 때의 가치입니다.</li>
-<li>주가 토큰은 주가 트랙의 가장 왼쪽 칸보다 내려가거나 가장 오른쪽 칸을 넘어가지 않습니다.</li>
-</ul>
-<h3 id="dividend">배당금</h3>
-<p><b class="t">배당금</b> 트랙에 놓인 토큰 옆에 회사 색별로 1주당 금액이 적혀 있습니다. 같은 칸이라도 회사 색에 따라 금액이 다릅니다. 가장 아래 칸의 금액은 보라와 노랑이 P3, 주황과 파랑과 빨강이 P2입니다.</p>
-</section>
-
 <section class="chapter" id="play">
-<h2><span class="no">3</span>게임 설명</h2>
+<h2><span class="no">4</span>게임 진행</h2>
 <p>게임은 라운드 트랙에 표시된 순서대로 주식 라운드와 건설 라운드를 진행합니다. 라운드가 끝날 때마다 라운드 마커를 선을 따라 다음 칸으로 옮깁니다. 마지막 건설 라운드가 끝나면 게임이 끝납니다.</p>
 <h3 id="stock">주식 라운드</h3>
 <p>우선 거래 토큰을 가진 플레이어부터 시계 방향으로 차례를 진행합니다. 자기 차례에는 주식 1주를 사거나 패스합니다.</p>
@@ -354,7 +345,35 @@ body.editing .edit-banner{display:block}
 <h4>배당금 지급</h4>
 <p>회사가 건설을 마치면 은행이 배당금을 지급합니다. 배당금 토큰 옆에서 그 회사 색의 금액을 찾아, 주주에게 가진 주식 1주마다 지급합니다. 팔리지 않은 주식의 몫은 회사의 자산 영역에 놓습니다.</p>
 <div class="box example"><b>예시</b> 보라 회사의 배당금은 1주당 P8입니다. 주식 4칸 중 초록이 2주, 분홍이 1주를 가지고 있습니다. 초록은 P16, 분홍은 P8을 받고, 팔리지 않은 1주의 몫 P8은 보라 회사의 자산 영역에 놓습니다.</div>
-<h3 id="end">게임 종료와 승리</h3>
+</section>
+
+<section class="chapter" id="resource">
+<h2><span class="no">5</span>주요 키워드, 주요 자원, 주요 행동</h2>
+<h3 id="keyword">주요 키워드</h3>
+<ul>
+<li><b class="t">주가</b>: 주가 트랙에 놓인 토큰의 위치입니다. 주식을 사는 값이고, 게임이 끝날 때의 가치입니다. 주가 토큰은 주가 트랙의 가장 왼쪽 칸보다 내려가거나 가장 오른쪽 칸을 넘어가지 않습니다.</li>
+<li><b class="t">배당금</b>: 배당금 트랙에 놓인 토큰 옆에 회사 색별로 1주당 금액이 적혀 있습니다. 같은 칸이라도 회사 색에 따라 금액이 다릅니다.</li>
+<li><b class="t">계획 순서</b>: 건설 라운드의 차례입니다. 가장 위 계획 타일의 가장 위 주식 칸부터 아래로 진행합니다.</li>
+<li><b class="t">우선 거래 토큰</b>: 이 토큰을 가진 플레이어가 주식 라운드의 첫 차례를 합니다.</li>
+</ul>
+<h3 id="money">주요 자원</h3>
+<ul>
+<li><b>플레이어의 현금</b>: 주식을 살 때 회사의 자산 영역에 냅니다. 게임이 끝나면 점수에 더합니다.</li>
+<li><b>회사의 돈</b>: 회사의 자산 영역에 놓고 플레이어의 현금과 따로 관리합니다. 건설 비용과 임대료를 이 돈으로 냅니다.</li>
+<li><b class="t">주식</b>: 계획 타일의 주식 칸에 놓인 내 큐브 1개가 1주입니다. 1주마다 배당금을 받고, 건설 라운드에 노선을 1칸 넓힐 수 있습니다. 게임이 끝나면 주가만큼 가치가 있습니다.</li>
+<li><b>기관차</b>: 회사마다 22개입니다. 지도에 놓인 기관차 1개가 그 칸의 노선입니다. 쓰지 않은 기관차가 없으면 건설할 수 없습니다.</li>
+</ul>
+<h3 id="action">주요 행동</h3>
+<div class="table-wrap"><table>
+<tr><th>라운드</th><th>할 수 있는 행동</th><th>제한</th></tr>
+<tr><td><a href="#stock">주식 라운드</a></td><td>주식 1주 사기(회사 설립 또는 투자), 패스</td><td>같은 회사의 주식은 라운드마다 1주. 패스하면 다음 주식 라운드까지 참여할 수 없음</td></tr>
+<tr><td><a href="#build">건설 라운드</a></td><td>노선 1칸 건설, 건설하지 않기</td><td>주식 1주마다 1칸. 회사의 돈과 기관차가 있어야 함</td></tr>
+</table></div>
+<p>따로 쓰는 프리 액션은 없습니다. 노선 임대는 노선을 건설할 때 함께 합니다.</p>
+</section>
+
+<section class="chapter" id="end">
+<h2><span class="no">6</span>게임 종료와 승리</h2>
 <ol>
 <li>마지막 건설 라운드가 끝나면 게임이 끝납니다.</li>
 <li>각 플레이어는 가진 현금에 주식 가치를 더합니다. 주식 1주의 가치는 그 회사의 현재 주가입니다.</li>
@@ -362,8 +381,29 @@ body.editing .edit-banner{display:block}
 </ol>
 </section>
 
+<section class="chapter" id="quick">
+<h2><span class="no">7</span>부록: 참조표</h2>
+<h3 id="ref-company">철도 회사 계획 타일</h3>
+<div class="table-wrap"><table>
+<tr><th>회사</th><th>주식 칸</th><th>설립할 때 1주당 배당금</th><th>대도시 5곳 연결 특별 배당금(1주당)</th></tr>
+<tr><td>보라</td><td>4칸</td><td>P3</td><td>P15</td></tr>
+<tr><td>주황</td><td>5칸</td><td>P2</td><td>P12</td></tr>
+<tr><td>파랑</td><td>5칸</td><td>P2</td><td>P12</td></tr>
+<tr><td>노랑</td><td>4칸</td><td>P3</td><td>P15</td></tr>
+<tr><td>빨강</td><td>6칸</td><td>P2</td><td>P10</td></tr>
+</table></div>
+<h3 id="ref-space">지도 칸</h3>
+<div class="table-wrap"><table>
+<tr><th>칸</th><th>건설 비용</th><th>임대료</th><th>놓을 수 있는 기관차</th><th>건설 보너스</th></tr>
+<tr><td>쉬운 칸</td><td>P4</td><td>P2</td><td>1개</td><td>없음</td></tr>
+<tr><td>어려운 칸</td><td>P8</td><td>P4</td><td>1개</td><td>없음</td></tr>
+<tr><td>도시</td><td>P4</td><td>임대할 수 없음</td><td>회사마다 1개</td><td>배당금 1칸 증가</td></tr>
+<tr><td>대도시</td><td>P4</td><td>임대할 수 없음</td><td>회사마다 1개</td><td>배당금 2칸 증가, 주가 1칸 증가</td></tr>
+</table></div>
+</section>
+
 <section class="chapter" id="qna">
-<h2><span class="no">4</span>잔룰 및 QnA</h2>
+<h2><span class="no">8</span>QnA, FAQ, 잔룰</h2>
 <h3 id="small">잔룰</h3>
 <ul>
 <li>같은 칸에 한 회사의 기관차 2개를 놓을 수 없습니다.</li>
@@ -371,7 +411,7 @@ body.editing .edit-banner{display:block}
 <li>주주가 없는 회사는 건설 라운드에 노선을 건설하지 않습니다.</li>
 <li>회사의 자산은 게임이 끝날 때 플레이어의 점수에 더하지 않습니다.</li>
 </ul>
-<h3 id="qa">QnA</h3>
+<h3 id="qa">QnA, FAQ</h3>
 <div class="box note"><b>Q. 한 주식 라운드에 주식을 여러 번 살 수 있나요?</b><br>A. 살 수 있습니다. 차례마다 1주씩 사고, 같은 회사의 주식은 한 라운드에 1주까지입니다.</div>
 <div class="box note"><b>Q. 패스한 뒤에 다시 살 수 있나요?</b><br>A. 그 주식 라운드에는 살 수 없습니다. 다음 주식 라운드부터 다시 참여합니다.</div>
 <div class="box note"><b>Q. 건설 비용은 내 현금으로 내나요?</b><br>A. 회사의 자산 영역에서 냅니다. 회사의 돈이 모자라면 건설할 수 없습니다.</div>
