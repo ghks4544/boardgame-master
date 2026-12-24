@@ -88,8 +88,39 @@ window.ARCHIVE = {
    "d": "Claude에게 \"OOO 게임 추가해 줘\", \"네메시스 확장 중 애프터매스 보유\" 처럼 말하면 반영됩니다."
   }
  ],
- "built": "2026-12-23 02:34",
+ "built": "2026-12-24 16:29",
  "games": [
+  {
+   "id": "arkhamhorror3",
+   "name": "아컴호러 3판",
+   "en": "Arkham Horror (Third Edition)",
+   "c": "#3f9c8a",
+   "year": "",
+   "min": 1,
+   "max": 6,
+   "best": "",
+   "w": "",
+   "type": [
+    "협력"
+   ],
+   "kw": [],
+   "teach": "",
+   "pt": {},
+   "range": "2~3시간",
+   "designer": "Nikki Valens",
+   "pub": "Fantasy Flight Games, 코리아보드게임즈",
+   "est": [],
+   "books": [
+    {
+     "k": "본판",
+     "n": "아컴호러 3판",
+     "d": "한국어판 규칙서 16쪽",
+     "st": "준비",
+     "href": "rulebooks/아컴호러 3판/index.html"
+    }
+   ],
+   "mats": []
+  },
   {
    "id": "alexandria",
    "name": "알렉산드리아 도서관",
